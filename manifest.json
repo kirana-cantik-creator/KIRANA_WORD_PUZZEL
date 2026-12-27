@@ -1,0 +1,2 @@
+{"name":"Kirana Word Puzzle","short_name":"Kirana Word","description":"Game puzzle kata oleh KIRANA CANTIK","lang":"id","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#ffd9ee","theme_color":"#d94fae",
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
