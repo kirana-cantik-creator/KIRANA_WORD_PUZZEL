@@ -1,0 +1,43 @@
+name: Ekstrak ZIP ke Root
+on:
+  workflow_dispatch:
+  push:
+    paths: ['*.zip']
+permissions:
+  contents: write
+  pages: write
+jobs:
+  ekstrak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak ZIP
+        run: |
+          shopt -s nullglob dotglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -ne 1 ]; then
+            echo "::error::Harus ada tepat 1 file ZIP di root (ditemukan ${#zips[@]})"; exit 1
+          fi
+          tmp=$(mktemp -d)
+          unzip -q "${zips[0]}" -d "$tmp"
+          src="$tmp"
+          if [ ! -f "$src/index.html" ]; then
+            found=$(find "$tmp" -maxdepth 2 -name index.html | head -n 1)
+            [ -n "$found" ] || { echo "::error::index.html tidak ditemukan di ZIP"; exit 1; }
+            src=$(dirname "$found")
+          fi
+          # .github dilewati: token Actions tidak boleh mengubah file workflow
+          rm -rf "$src/.github" "$src/.git"
+          cp -a "$src/." .
+          rm -- "${zips[0]}"
+      - name: Simpan ke repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Ekstrak ZIP ke root"
+          git push
+      - name: Perbarui GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages belum aktif, aktifkan di Settings > Pages"
