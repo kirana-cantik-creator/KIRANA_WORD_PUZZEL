@@ -21,7 +21,7 @@ async def solve(pg):
 async def main():
     srv=subprocess.Popen([sys.executable,'-m','http.server','8765'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
     async with async_playwright() as pw:
-        br=await pw.chromium.launch()
+        br=await pw.chromium.launch(args=['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream'])
         ctx=await br.new_context(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,accept_downloads=True,reduced_motion='reduce')
         pg=await ctx.new_page(); errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
@@ -91,6 +91,45 @@ async def main():
         await pg.set_viewport_size({'width':390,'height':780}); await pg.goto(url); await pg.evaluate('navigator.serviceWorker.ready'); await pg.wait_for_timeout(800)
         await ctx.set_offline(True); await pg.reload(); await pg.wait_for_selector('.logo'); await pg.click('[data-a=play]')
         check(await pg.locator('.cell').count()>0,'berjalan offline')
+        await ctx.set_offline(False); await ctx.grant_permissions(['microphone'])
+        await pg.goto(url); await pg.wait_for_selector('.logo')
+        await pg.click('[data-a=nav][data-v=notes]'); await pg.fill('#newnote','<b>halo</b>'); await pg.click('[data-a=noteAdd]')
+        check(await pg.input_value('[data-note]')=='<b>halo</b>','catatan tersimpan dan aman')
+        await pg.click('[data-a=back]'); await pg.click('[data-a=nav][data-v=greetings]')
+        await pg.fill('[data-greet=g0]','Ayo Kirana!'); await pg.click('[data-a=record][data-v=g0]'); await pg.wait_for_timeout(1200); await pg.click('[data-a=record][data-v=g0]')
+        await pg.wait_for_selector('[data-a=voicePlay]'); check(True,'rekam suara'); await pg.click('[data-a=voicePlay]')
+        await pg.screenshot(path=f'{OUT}/n-sapaan.png')
+        await pg.reload(); await pg.wait_for_selector('.logo')
+        check(await pg.evaluate("!!Store.voices.g0 && Store.state.greetings[0].text==='Ayo Kirana!' && Store.state.notes.length===1"),'sapaan, suara, catatan bertahan')
+        await pg.evaluate('UI.close();Game.zen(4)'); await drag(pg,await pg.evaluate('Game.puzzle.paths[0]'))
+        check(await pg.locator('#cheer.show').count()==1,'sapaan muncul'); await pg.screenshot(path=f'{OUT}/n-cheer.png')
+        # Gist tiruan
+        gist={}
+        async def fake(route):
+            q=route.request; m=q.method
+            h={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+            if m=='OPTIONS': return await route.fulfill(status=204,headers=h)
+            if m in('POST','PATCH'): gist['c']=q.post_data_json['files']['kirana-word-puzzle.json']['content']
+            one={'id':'1','files':{'kirana-word-puzzle.json':{'content':gist.get('c'),'truncated':False}}}
+            body=([one] if 'c' in gist else []) if (m=='GET' and '?' in q.url) else one
+            await route.fulfill(status=200,headers=h,content_type='application/json',body=json.dumps(body))
+        await pg.route('https://api.github.com/**',fake)
+        await pg.goto(url); await pg.wait_for_selector('.logo')
+        await pg.click('[data-a=nav][data-v=gist]'); await pg.fill('#tok','ghp_'+'x'*30); await pg.click('[data-a=gistSave]'); await pg.click('[data-a=gistSync]'); await pg.wait_for_timeout(1500)
+        check('c' in gist and 'ghp_' not in gist['c'],'gist tersimpan tanpa token')
+        await pg.evaluate("Store.state.notes=[];Store.state.unlocked=1;for(const k in Store.voices)delete Store.voices[k]")
+        await pg.click('[data-a=gistSync]'); await pg.wait_for_timeout(1500)
+        check(await pg.evaluate("Store.state.notes.length===1 && !!Store.voices.g0 && Store.state.unlocked>1"),'gist memulihkan data')
+        await pg.click('[data-a=back]'); await pg.click('[data-a=nav][data-v=update]'); await pg.click('[data-a=checkUpdate]'); await pg.wait_for_timeout(800)
+        check('terbaru' in await pg.inner_text('#upd'),'cek pembaruan: terbaru')
+        orig=open('version.js').read()
+        try:
+            open('version.js','w').write('self.APP={"version":"1.1.99","repo":""};\n')
+            await pg.click('[data-a=checkUpdate]'); await pg.wait_for_selector('[data-a=applyUpdate]')
+            await pg.click('[data-a=applyUpdate]'); await pg.wait_for_selector('.logo',timeout=20000)
+            check(await pg.evaluate('APP.version')=='1.1.99','pembaruan web terpasang')
+        finally: open('version.js','w').write(orig)
+        await pg.click('[data-a=nav][data-v=about]'); check('085604987866' in await pg.inner_text('#app'),'kontak di Tentang')
         check(not errs,'tanpa error JavaScript '+str(errs[:5]))
         await br.close()
     srv.kill(); print('GAGAL:',fails); sys.exit(1 if fails else 0)

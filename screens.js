@@ -90,6 +90,10 @@ menu(){
       ${btn('nav','🏅','Achievement',Object.keys(s.achievements).length+'/'+G.Rewards.ACH.length,'','achievements')}
       ${btn('nav','🛒','Toko Koin','Petunjuk & tema','','shop')}
       ${btn('nav','🌐','Peringkat Online',G.Online.ready()?'Papan skor':'Opsional','','ranking')}
+      ${btn('nav','📝','Catatan Kirana','','','notes')}
+      ${btn('nav','💬','Sapaan Kirana','Rekam suaramu','','greetings')}
+      ${btn('nav','☁️','Sinkron Gist','GitHub','','gist')}
+      ${btn('nav','🔄','Pembaruan','Versi '+G.APP.version,'','update')}
       ${btn('nav','⚙️','Pengaturan','','','settings')}
       ${btn('nav','ℹ️','Tentang Aplikasi','','','about')}
     </div><p class="credit">KIRANA CANTIK</p></div></section>`;
@@ -152,7 +156,7 @@ settings(){
     <input type="file" id="file" accept=".json,application/json" hidden><button class="btn danger" data-a="reset">Reset progres</button>`);
 },
 about(){
-  return page('Tentang Aplikasi',`<div class="card flat center"><img class="logo" src="assets/logo.webp" alt=""><h2>KIRANA WORD PUZZLE</h2><p>Dikembangkan oleh <b>KIRANA CANTIK</b>.</p><p>Game puzzle kata untuk hiburan dan mengasah kemampuan berpikir.</p><small>Versi 1.0.0 · ${G.KAMUS.id.targetCount} kata target · 2.000 level</small></div>
+  return page('Tentang Aplikasi',`<div class="card flat center"><img class="logo" src="assets/logo.webp" alt=""><h2>KIRANA WORD PUZZLE</h2><p>Dibuat oleh <b>KIRANA CANTIK</b>.</p><p>Game puzzle kata untuk hiburan dan mengasah kemampuan berpikir.</p><p>Kritik dan saran:<br><b>085604987866</b></p><a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/6285604987866">💬 Chat WhatsApp</a><br><small>Versi ${esc(G.APP.version)} · ${G.KAMUS.id.targetCount} kata target · 2.000 level</small></div>
   <div class="card flat"><h3>Cara bermain</h3><p>Geser jari melewati huruf yang bersebelahan (mendatar, tegak, atau miring). Geser balik untuk membatalkan. Bisa juga diketuk satu per satu lalu tekan Kirim, atau diketik dengan keyboard.</p></div>`);
 }};
 const AFTER={
@@ -164,7 +168,7 @@ const AFTER={
     });
     $('#file').onchange=async e=>{
       const f=e.target.files[0];if(!f)return;
-      try{if(f.size>3e6)throw new Error('File terlalu besar');G.Store.importJSON(await f.text());applySettings();render('settings');toast('Data dipulihkan');}
+      try{if(f.size>8e6)throw new Error('File terlalu besar');G.Store.importJSON(await f.text());applySettings();render('settings');toast('Data dipulihkan');}
       catch(err){toast('Gagal: '+(err instanceof SyntaxError?'file JSON rusak':err.message));}
     };
   },
@@ -235,7 +239,7 @@ const ACTIONS={
   copy:()=>{const x=$('textarea');x.select();(navigator.clipboard?navigator.clipboard.writeText(x.value):Promise.reject()).catch(()=>document.execCommand('copy'));toast('Disalin');},
   reset:()=>confirmBox('Semua level, koin, bintang, dan achievement akan dihapus permanen.',()=>{G.Store.reset();applySettings();toast('Progres direset');render('settings');})
 };
-G.UI={app,toast,modal,close,particles,enter,back,modalHidden:()=>modalEl.hidden};
+G.UI={ext:{SCREENS,AFTER,ACTIONS,page,render,confirmBox,applySettings},app,toast,modal,close,particles,enter,back,modalHidden:()=>modalEl.hidden};
 
 /* Satu pendengar global: tidak ada duplikasi saat layar digambar ulang. */
 document.addEventListener('click',e=>{
@@ -266,6 +270,6 @@ window.addEventListener('pagehide',()=>G.Store.flush());
   try{if(await G.Online.handleRedirect())toast('Berhasil masuk');}catch(e){toast(e.message);}
   render('menu');
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-  if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)navigator.serviceWorker.register('service-worker.js').catch(e=>console.warn(e));
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http')&&!window.Capacitor)navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).catch(e=>console.warn(e));
 })();
 })(window);

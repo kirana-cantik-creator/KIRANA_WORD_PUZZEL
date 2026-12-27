@@ -1,4 +1,4 @@
-{"name":"kirana-word-puzzle","version":"1.0.0","private":true,
-"scripts":{"test":"node tests/validate.js","web":"node scripts/copy-web.js","android:add":"npm run web && cap add android","android:sync":"npm run web && cap sync android","android:icons":"capacitor-assets generate --android --iconBackgroundColor '#d94fae' --splashBackgroundColor '#ffd9ee'"},
+{"name":"kirana-word-puzzle","version":"1.1.0","private":true,
+"scripts":{"test":"node tests/validate.js","web":"node scripts/copy-web.js","android:add":"npm run web && cap add android && node scripts/patch-android.js","android:sync":"npm run web && cap sync android && node scripts/patch-android.js","android:icons":"capacitor-assets generate --android --iconBackgroundColor '#d94fae' --splashBackgroundColor '#ffd9ee'"},
 "dependencies":{"@capacitor/core":"^7.0.0","@capacitor/android":"^7.0.0","@capacitor/app":"^7.0.0"},
 "devDependencies":{"@capacitor/cli":"^7.0.0","@capacitor/assets":"^3.0.0"}}

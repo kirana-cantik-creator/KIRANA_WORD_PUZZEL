@@ -80,3 +80,8 @@ polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}polyline.done{stro
   .game{max-width:900px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr auto auto;column-gap:.8rem}
   .game>*{grid-column:1}.game .boardwrap{grid-column:2;grid-row:1/-1}.words{max-height:none;min-height:0}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.inline{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:space-between;margin-top:.5rem}.inline .mini{padding:0 .7rem;border:2px solid var(--accent2)}
+.card input[type=text],.card input[type=password]{display:block;width:100%}
+#cheer{position:fixed;left:50%;top:38%;transform:translate(-50%,0) scale(.5);opacity:0;pointer-events:none;z-index:14;display:flex;align-items:center;gap:.6rem;background:var(--card);border:4px solid var(--sun);border-radius:99px;padding:.4rem 1.2rem .4rem .5rem;font-weight:900;font-size:1.15rem;width:max-content;max-width:92vw;box-shadow:0 10px 24px #0004;transition:.25s}
+#cheer img{width:52px;height:52px}#cheer.show{opacity:1;transform:translate(-50%,0) scale(1)}

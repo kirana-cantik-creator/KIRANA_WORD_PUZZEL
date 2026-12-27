@@ -195,7 +195,7 @@ function accept(wi,path){
   P.paths[wi]=path;P.found.push({i:wi,path});P.marked=[];sel=[];typed='';
   S().stats.words++;
   G.Sound.play('good');G.Sound.vibrate([20,30,20]);
-  draw();burst(path);
+  draw();burst(path);if(remaining().length)G.Cheer();
   if(!remaining().length)finish();else{persist();awards();}
 }
 function bonus(word){
@@ -291,7 +291,7 @@ function finish(){
     G.Sound.play('win');G.Sound.vibrate([40,60,40,60,90]);
     if(!S().settings.saver)G.UI.particles([[innerWidth*.25,innerHeight*.3],[innerWidth*.75,innerHeight*.3],[innerWidth*.5,innerHeight*.2]],40);
     const next=done.mode==='classic'&&done.level>=G.LEVELS.TOTAL?'':done.mode==='daily'?'':'<button class="btn primary" data-g="next">Lanjut ▶</button>';
-    G.UI.modal(`<div class="win"><div class="trophy">🏆</div><h2>Hebat!</h2>
+    G.UI.modal(`<div class="win"><div class="trophy">🏆</div><h2>${esc(G.Cheer(true)||'Hebat!')}</h2>
       <div class="stars">${[1,2,3].map(n=>`<span class="${n<=stars?'on':''}" style="animation-delay:${n*.18}s">★</span>`).join('')}</div>
       <p>${coins?'+'+coins+' 🪙':'Level ini sudah pernah diselesaikan'}</p><p>${esc(extra)}</p>
       ${next}${done.mode==='classic'?'<button class="btn" data-g="replay">Ulangi</button>':''}<button class="btn" data-g="exit">${done.mode==='classic'?'Peta level':'Menu'}</button></div>`,true);
