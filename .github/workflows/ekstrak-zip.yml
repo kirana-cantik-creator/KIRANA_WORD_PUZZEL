@@ -6,11 +6,13 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write
 jobs:
   ekstrak:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - name: Ekstrak ZIP
         run: |
           shopt -s nullglob dotglob
@@ -30,6 +32,7 @@ jobs:
           rm -rf "$src/.github" "$src/.git"
           cp -a "$src/." .
           rm -- "${zips[0]}"
+          if [ -f scripts/stamp-version.js ]; then node scripts/stamp-version.js $(( $(git rev-list --count HEAD) + 1 )); fi
       - name: Simpan ke repository
         run: |
           git config user.name "github-actions[bot]"
@@ -41,3 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages belum aktif, aktifkan di Settings > Pages"
+      - name: Buat APK otomatis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-apk.yml || echo "build-apk.yml belum ada"
